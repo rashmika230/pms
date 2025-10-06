@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Patient Management System</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.5/JsBarcode.all.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Login Screen */
+        .login-screen {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .login-card {
+            background: white;
+            padding: 50px;
+            border-radius: 25px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 450px;
+            width: 100%;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .login-header h1 {
+            color: #667eea;
+            font-size: 2.2em;
+            margin-bottom: 10px;
+        }
+
+        .login-header p {
+            color: #666;
+            font-size: 1em;
+        }
+
+        .role-selector {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .role-btn {
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #666;
+        }
+
+        .role-btn:hover {
+            border-color: #667eea;
+            background: #f5f7ff;
+        }
+
+        .role-btn.active {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .header {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-left h1 {
+            color: #667eea;
+            font-size: 2em;
+            margin-bottom: 5px;
+        }
+
+        .header-left p {
+            color: #666;
+            font-size: 0.95em;
+        }
+
+        .header-right {
+            text-align: right;
+        }
+
+        .user-info {
+            color: #666;
+            margin-bottom: 10px;
+            font-size: 0.95em;
+        }
+
+        .user-info strong {
+            color: #333;
+        }
+
+        .logout-btn {
+            background: #f44336;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: #da190b;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        .card h2 {
+            color: #333;
+            margin-bottom: 25px;
+            font-size: 1.8em;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 14px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        /* Scanner Interface */
+        .scanner-container {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        #reader {
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+
+        .scan-result {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border-left: 4px solid #4CAF50;
+        }
+
+        .scan-result h3 {
+            color: #4CAF50;
+            margin-bottom: 15px;
+        }
+
+        .appointments-list {
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .appointment-item {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 15px;
+            border-left: 5px solid #667eea;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .appointment-item.scanned {
+            border-left-color: #4CAF50;
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+        }
+
+        .appointment-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .appointment-item h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 1.3em;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-checked-in {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .appointment-info {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .info-item {
+            color: #555;
+            font-size: 0.9em;
+        }
+
+        .info-item strong {
+            color: #333;
+        }
+
+        .appointment-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 0.9em;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .btn-barcode {
+            background: #4CAF50;
+            color: white;
+            flex: 1;
+        }
+
+        .btn-barcode:hover {
+            background: #45a049;
+        }
+
+        .btn-delete {
+            background: #f44336;
+            color: white;
+            flex: 1;
+        }
+
+        .btn-delete:hover {
+            background: #da190b;
+        }
+
+        .btn-checkin {
+            background: #2196F3;
+            color: white;
+            flex: 1;
+        }
+
+        .btn-checkin:hover {
+            background: #0b7dda;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            max-width: 600px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            animation: slideIn 0.3s;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 2em;
+            color: #999;
+            cursor: pointer;
+            background: none;
+            border: none;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.3s;
+        }
+
+        .close-btn:hover {
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        .barcode-container {
+            text-align: center;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 15px;
+            margin: 20px 0;
+        }
+
+        .barcode-container svg {
+            max-width: 100%;
+            height: auto;
+        }
+
+        .print-btn {
+            background: #2196F3;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+
+        .print-btn:hover {
+            background: #0b7dda;
+        }
+
+        .patient-details {
+            margin: 20px 0;
+            padding: 20px;
+            background: #f5f7fa;
+            border-radius: 10px;
+        }
+
+        .patient-details h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.4em;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            color: #555;
+        }
+
+        .detail-value {
+            color: #333;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state svg {
+            width: 100px;
+            height: 100px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .tab-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            background: #f5f7fa;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 968px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+
+            .header-right {
+                text-align: center;
+            }
+        }
+
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            .modal-content, .modal-content * {
+                visibility: visible;
+            }
+            .modal-content {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+            }
+            .close-btn, .print-btn {
+                display: none;
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #764ba2;
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="loginScreen" class="login-screen">
+        <div class="login-card">
+            <div class="login-header">
+                <h1>🏥 Hospital System</h1>
+                <p>Patient Management & Check-in</p>
+            </div>
+
+            <div class="role-selector">
+                <button class="role-btn active" data-role="receptionist">👨‍💼 Receptionist</button>
+                <button class="role-btn" data-role="attendant">🔍 Attendant</button>
+            </div>
+
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" required placeholder="Enter username">
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" required placeholder="Enter password">
+                </div>
+
+                <button type="submit" class="btn">🔐 Login</button>
+            </form>
+
+            <div style="margin-top: 25px; padding: 20px; background: #f5f7fa; border-radius: 10px; font-size: 0.9em; color: #666;">
+                <strong>Demo Credentials:</strong><br>
+                Receptionist: <code>receptionist / admin123</code><br>
+                Attendant: <code>attendant / scan123</code>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="mainApp" class="container hidden">
+        <div class="header">
+            <div class="header-left">
+                <h1>🏥 Patient Management</h1>
+                <p id="roleDescription">Appointment booking system</p>
+            </div>
+            <div class="header-right">
+                <div class="user-info">
+                    <strong id="currentUser"></strong> | <span id="currentRole"></span>
+                </div>
+                <button class="logout-btn" onclick="logout()">🚪 Logout</button>
+            </div>
+        </div>
+
+        <!-- Receptionist View -->
+        <div id="receptionistView" class="hidden">
+            <div class="main-content">
+                <div class="card">
+                    <h2>Book New Appointment</h2>
+                    <form id="appointmentForm">
+                        <div class="form-group">
+                            <label for="patientName">Patient Name *</label>
+                            <input type="text" id="patientName" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="patientAge">Age *</label>
+                            <input type="number" id="patientAge" min="1" max="150" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="patientGender">Gender *</label>
+                            <select id="patientGender" required>
+                                <option value="">Select Gender</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="patientPhone">Phone Number *</label>
+                            <input type="tel" id="patientPhone" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="patientEmail">Email</label>
+                            <input type="email" id="patientEmail">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="doctorName">Doctor Name *</label>
+                            <input type="text" id="doctorName" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="department">Department *</label>
+                            <select id="department" required>
+                                <option value="">Select Department</option>
+                                <option value="Cardiology">Cardiology</option>
+                                <option value="Neurology">Neurology</option>
+                                <option value="Orthopedics">Orthopedics</option>
+                                <option value="Pediatrics">Pediatrics</option>
+                                <option value="Dermatology">Dermatology</option>
+                                <option value="General Medicine">General Medicine</option>
+                                <option value="Surgery">Surgery</option>
+                                <option value="Gynecology">Gynecology</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="appointmentDate">Appointment Date *</label>
+                            <input type="date" id="appointmentDate" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="appointmentTime">Appointment Time *</label>
+                            <input type="time" id="appointmentTime" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="symptoms">Symptoms / Reason</label>
+                            <textarea id="symptoms" placeholder="Brief description of symptoms"></textarea>
+                        </div>
+
+                        <button type="submit" class="btn">📅 Book Appointment</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h2>Appointments List</h2>
+                    <div class="appointments-list" id="appointmentsList"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Attendant View -->
+        <div id="attendantView" class="hidden">
+            <div class="card" style="margin-bottom: 30px;">
+                <div class="tab-buttons">
+                    <button class="tab-btn active" onclick="switchTab('scan')">📷 Scan Barcode</button>
+                    <button class="tab-btn" onclick="switchTab('manual')">🔍 Manual Search</button>
+                </div>
+
+                <!-- Scan Tab -->
+                <div id="scanTab" class="tab-content active">
+                    <h2>Scan Patient Barcode</h2>
+                    <div class="scanner-container">
+                        <div id="reader"></div>
+                        <button class="btn" id="startScanBtn" onclick="startScanner()">📷 Start Scanner</button>
+                        <button class="btn hidden" id="stopScanBtn" onclick="stopScanner()">⏹️ Stop Scanner</button>
+                    </div>
+                    <div id="scanResultDiv"></div>
+                </div>
+
+                <!-- Manual Search Tab -->
+                <div id="manualTab" class="tab-content">
+                    <h2>Manual Patient Search</h2>
+                    <div class="form-group">
+                        <label for="searchAppointmentId">Enter Appointment ID</label>
+                        <input type="text" id="searchAppointmentId" placeholder="e.g., APT000001">
+                    </div>
+                    <button class="btn" onclick="manualSearch()">🔍 Search Appointment</button>
+                    <div id="manualSearchResult"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Today's Appointments</h2>
+                <div class="appointments-list" id="attendantAppointmentsList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Barcode Modal -->
+    <div class="modal" id="barcodeModal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal()">&times;</button>
+            <h2 style="color: #667eea; margin-bottom: 20px; text-align: center;">Appointment Details</h2>
+            
+            <div class="patient-details" id="modalPatientDetails"></div>
+            
+            <div class="barcode-container">
+                <svg id="barcode"></svg>
+                <p style="margin-top: 15px; color: #666; font-weight: 600;" id="appointmentId"></p>
+            </div>
+            
+            <button class="print-btn" onclick="window.print()">🖨️ Print Appointment</button>
+        </div>
+    </div>
+
+    <script>
+        // Users database
+        const users = {
+            receptionist: { password: 'admin123', role: 'Receptionist' },
+            attendant: { password: 'scan123', role: 'Attendant' }
+        };
+
+        // Global state
+        let appointments = [];
+        let appointmentCounter = 1;
+        let currentUser = null;
+        let currentRole = null;
+        let html5QrcodeScanner = null;
+
+        // Login handling
+        const roleBtns = document.querySelectorAll('.role-btn');
+        let selectedRole = 'receptionist';
+
+        roleBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                roleBtns.forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                selectedRole = this.dataset.role;
+            });
+        });
+
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            if (users[username] && users[username].password === password) {
+                currentUser = username;
+                currentRole = users[username].role;
+                
+                document.getElementById('loginScreen').classList.add('hidden');
+                document.getElementById('mainApp').classList.remove('hidden');
+                document.getElementById('currentUser').textContent = username;
+                document.getElementById('currentRole').textContent = currentRole;
+
+                if (username === 'receptionist') {
+                    document.getElementById('receptionistView').classList.remove('hidden');
+                    document.getElementById('roleDescription').textContent = 'Appointment booking system';
+                } else {
+                    document.getElementById('attendantView').classList.remove('hidden');
+                    document.getElementById('roleDescription').textContent = 'Patient check-in & scanning';
+                }
+
+                renderAppointments();
+            } else {
+                alert('❌ Invalid username or password!');
+            }
+        });
+
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                currentUser = null;
+                currentRole = null;
+                document.getElementById('mainApp').classList.add('hidden');
+                document.getElementById('receptionistView').classList.add('hidden');
+                document.getElementById('attendantView').classList.add('hidden');
+                document.getElementById('loginScreen').classList.remove('hidden');
+                document.getElementById('loginForm').reset();
+                if (html5QrcodeScanner) {
+                    stopScanner();
+                }
+            }
+        }
+
+        // Tab switching
+        function switchTab(tab) {
+            const scanTab = document.getElementById('scanTab');
+            const manualTab = document.getElementById('manualTab');
+            const tabBtns = document.querySelectorAll('.tab-btn');
+
+            tabBtns.forEach(btn => btn.classList.remove('active'));
+
+            if (tab === 'scan') {
+                scanTab.classList.add('active');
+                manualTab.classList.remove('active');
+                tabBtns[0].classList.add('active');
+            } else {
+                scanTab.classList.remove('active');
+                manualTab.classList.add('active');
+                tabBtns[1].classList.add('active');
+            }
+        }
+
+        // Barcode Scanner
+        function startScanner() {
+            const reader = document.getElementById('reader');
+            document.getElementById('startScanBtn').classList.add('hidden');
+            document.getElementById('stopScanBtn').classList.remove('hidden');
+
+            html5QrcodeScanner = new Html5Qrcode("reader");
+
+            const config = { fps: 10, qrbox: { width: 250, height: 250 } };
+
+            html5QrcodeScanner.start(
+                { facingMode: "environment" },
+                config,
+                onScanSuccess,
+                onScanError
+            ).catch(err => {
+                console.error('Scanner error:', err);
+                alert('Unable to start camera. Please check permissions.');
+                stopScanner();
+            });
+        }
+
+        function stopScanner() {
+            if (html5QrcodeScanner) {
+                html5QrcodeScanner.stop().then(() => {
+                    html5QrcodeScanner.clear();
+                    html5QrcodeScanner = null;
+                    document.getElementById('startScanBtn').classList.remove('hidden');
+                    document.getElementById('stopScanBtn').classList.add('hidden');
+                }).catch(err => {
+                    console.error('Error stopping scanner:', err);
+                });
+            }
+        }
+
+        function onScanSuccess(decodedText, decodedResult) {
+            stopScanner();
+            processScannedAppointment(decodedText);
+        }
+
+        function onScanError(errorMessage) {
+            // Ignore errors during scanning
+        }
+
+        function processScannedAppointment(appointmentId) {
+            const appointment = appointments.find(apt => apt.id === appointmentId);
+            
+            if (appointment) {
+                appointment.status = 'checked-in';
+                appointment.checkedInAt = new Date().toISOString();
+                
+                const resultDiv = document.getElementById('scanResultDiv');
+                resultDiv.innerHTML = `
+                    <div class="scan-result">
+                        <h3>✅ Patient Checked In Successfully!</h3>
+                        <div class="patient-details">
+                            <div class="detail-row">
+                                <span class="detail-label">Appointment ID:</span>
+                                <span class="detail-value">${appointment.id}</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Patient Name:</span>
+                                <span class="detail-value">${appointment.patientName}</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Doctor:</span>
+                                <span class="detail-value">${appointment.doctorName}</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Department:</span>
+                                <span class="detail-value">${appointment.department}</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Time:</span>
+                                <span class="detail-value">${appointment.appointmentTime}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                renderAppointments();
+            } else {
+                alert('❌ Appointment not found!');
+            }
+        }
+
+        function manualSearch() {
+            const appointmentId = document.getElementById('searchAppointmentId').value.trim().toUpperCase();
+            
+            if (!appointmentId) {
+                alert('Please enter an appointment ID');
+                return;
+            }
+
+            processScannedAppointment(appointmentId);
+            document.getElementById('searchAppointmentId').value = '';
+        }
+
+        function manualCheckIn(appointmentId) {
+            const appointment = appointments.find(apt => apt.id === appointmentId);
+            
+            if (appointment && appointment.status !== 'checked-in') {
+                appointment.status = 'checked-in';
+                appointment.checkedInAt = new Date().toISOString();
+                alert('✅ Patient checked in successfully!');
+                renderAppointments();
+            }
+        }
+
+        // Generate unique appointment ID
+        function generateAppointmentId() {
+            const id = `APT${String(appointmentCounter).padStart(6, '0')}`;
+            appointmentCounter++;
+            return id;
+        }
+
+        // Handle appointment form submission
+        document.getElementById('appointmentForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const appointment = {
+                id: generateAppointmentId(),
+                patientName: document.getElementById('patientName').value,
+                patientAge: document.getElementById('patientAge').value,
+                patientGender: document.getElementById('patientGender').value,
+                patientPhone: document.getElementById('patientPhone').value,
+                patientEmail: document.getElementById('patientEmail').value,
+                doctorName: document.getElementById('doctorName').value,
+                department: document.getElementById('department').value,
+                appointmentDate: document.getElementById('appointmentDate').value,
+                appointmentTime: document.getElementById('appointmentTime').value,
+                symptoms: document.getElementById('symptoms').value,
+                status: 'pending',
+                createdAt: new Date().toISOString()
+            };
+
+            appointments.push(appointment);
+            this.reset();
+            alert('✅ Appointment booked successfully!');
+            renderAppointments();
+        });
+
+        // Render appointments list
+        function renderAppointments() {
+            // Receptionist view
+            const receptionistList = document.getElementById('appointmentsList');
+            
+            if (receptionistList && !document.getElementById('receptionistView').classList.contains('hidden')) {
+                if (appointments.length === 0) {
+                    receptionistList.innerHTML = `
+                        <div class="empty-state">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                <line x1="16" y1="2" x2="16" y2="6"></line>
+                                <line x1="8" y1="2" x2="8" y2="6"></line>
+                                <line x1="3" y1="10" x2="21" y2="10"></line>
+                            </svg>
+                            <h3>No appointments scheduled yet</h3>
+                            <p>Book your first appointment using the form</p>
+                        </div>
+                    `;
+                } else {
+                    receptionistList.innerHTML = appointments.map(apt => `
+                        <div class="appointment-item ${apt.status === 'checked-in' ? 'scanned' : ''}">
+                            <h3>
+                                ${apt.patientName}
+                                <span class="status-badge ${apt.status === 'checked-in' ? 'status-checked-in' : 'status-pending'}">
+                                    ${apt.status === 'checked-in' ? '✓ Checked In' : '⏳ Pending'}
+                                </span>
+                            </h3>
+                            <div class="appointment-info">
+                                <div class="info-item"><strong>ID:</strong> ${apt.id}</div>
+                                <div class="info-item"><strong>Age:</strong> ${apt.patientAge} yrs</div>
+                                <div class="info-item"><strong>Gender:</strong> ${apt.patientGender}</div>
+                                <div class="info-item"><strong>Phone:</strong> ${apt.patientPhone}</div>
+                                <div class="info-item"><strong>Doctor:</strong> ${apt.doctorName}</div>
+                                <div class="info-item"><strong>Department:</strong> ${apt.department}</div>
+                                <div class="info-item"><strong>Date:</strong> ${formatDate(apt.appointmentDate)}</div>
+                                <div class="info-item"><strong>Time:</strong> ${apt.appointmentTime}</div>
+                            </div>
+                            ${apt.symptoms ? `<div class="info-item" style="margin-top: 10px;"><strong>Symptoms:</strong> ${apt.symptoms}</div>` : ''}
+                            ${apt.status === 'checked-in' ? `<div class="info-item" style="margin-top: 10px; color: #4CAF50;"><strong>✓ Checked in at:</strong> ${formatDateTime(apt.checkedInAt)}</div>` : ''}
+                            <div class="appointment-actions">
+                                <button class="btn-small btn-barcode" onclick="showBarcode('${apt.id}')">📊 View Barcode</button>
+                                <button class="btn-small btn-delete" onclick="deleteAppointment('${apt.id}')">🗑️ Delete</button>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            }
+
+            // Attendant view
+            const attendantList = document.getElementById('attendantAppointmentsList');
+            
+            if (attendantList && !document.getElementById('attendantView').classList.contains('hidden')) {
+                const today = new Date().toISOString().split('T')[0];
+                const todayAppointments = appointments.filter(apt => apt.appointmentDate === today);
+
+                if (todayAppointments.length === 0) {
+                    attendantList.innerHTML = `
+                        <div class="empty-state">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                <line x1="16" y1="2" x2="16" y2="6"></line>
+                                <line x1="8" y1="2" x2="8" y2="6"></line>
+                                <line x1="3" y1="10" x2="21" y2="10"></line>
+                            </svg>
+                            <h3>No appointments scheduled for today</h3>
+                        </div>
+                    `;
+                } else {
+                    attendantList.innerHTML = todayAppointments.map(apt => `
+                        <div class="appointment-item ${apt.status === 'checked-in' ? 'scanned' : ''}">
+                            <h3>
+                                ${apt.patientName}
+                                <span class="status-badge ${apt.status === 'checked-in' ? 'status-checked-in' : 'status-pending'}">
+                                    ${apt.status === 'checked-in' ? '✓ Checked In' : '⏳ Pending'}
+                                </span>
+                            </h3>
+                            <div class="appointment-info">
+                                <div class="info-item"><strong>ID:</strong> ${apt.id}</div>
+                                <div class="info-item"><strong>Age:</strong> ${apt.patientAge} yrs</div>
+                                <div class="info-item"><strong>Phone:</strong> ${apt.patientPhone}</div>
+                                <div class="info-item"><strong>Doctor:</strong> ${apt.doctorName}</div>
+                                <div class="info-item"><strong>Department:</strong> ${apt.department}</div>
+                                <div class="info-item"><strong>Time:</strong> ${apt.appointmentTime}</div>
+                            </div>
+                            ${apt.status === 'checked-in' ? `<div class="info-item" style="margin-top: 10px; color: #4CAF50;"><strong>✓ Checked in at:</strong> ${formatDateTime(apt.checkedInAt)}</div>` : ''}
+                            <div class="appointment-actions">
+                                ${apt.status !== 'checked-in' ? `<button class="btn-small btn-checkin" onclick="manualCheckIn('${apt.id}')">✓ Check In</button>` : ''}
+                                <button class="btn-small btn-barcode" onclick="showBarcode('${apt.id}')">📊 View Details</button>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            }
+        }
+
+        // Format date
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+        }
+
+        // Format date and time
+        function formatDateTime(isoString) {
+            const date = new Date(isoString);
+            return date.toLocaleString('en-US', { 
+                month: 'short', 
+                day: 'numeric', 
+                hour: '2-digit', 
+                minute: '2-digit' 
+            });
+        }
+
+        // Show barcode modal
+        function showBarcode(appointmentId) {
+            const appointment = appointments.find(apt => apt.id === appointmentId);
+            if (!appointment) return;
+
+            const modal = document.getElementById('barcodeModal');
+            const detailsContainer = document.getElementById('modalPatientDetails');
+            
+            detailsContainer.innerHTML = `
+                <h3>Patient & Appointment Information</h3>
+                <div class="detail-row">
+                    <span class="detail-label">Appointment ID:</span>
+                    <span class="detail-value">${appointment.id}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Status:</span>
+                    <span class="detail-value">
+                        <span class="status-badge ${appointment.status === 'checked-in' ? 'status-checked-in' : 'status-pending'}">
+                            ${appointment.status === 'checked-in' ? '✓ Checked In' : '⏳ Pending'}
+                        </span>
+                    </span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Patient Name:</span>
+                    <span class="detail-value">${appointment.patientName}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Age / Gender:</span>
+                    <span class="detail-value">${appointment.patientAge} yrs / ${appointment.patientGender}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Phone:</span>
+                    <span class="detail-value">${appointment.patientPhone}</span>
+                </div>
+                ${appointment.patientEmail ? `
+                <div class="detail-row">
+                    <span class="detail-label">Email:</span>
+                    <span class="detail-value">${appointment.patientEmail}</span>
+                </div>` : ''}
+                <div class="detail-row">
+                    <span class="detail-label">Doctor:</span>
+                    <span class="detail-value">${appointment.doctorName}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Department:</span>
+                    <span class="detail-value">${appointment.department}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Date & Time:</span>
+                    <span class="detail-value">${formatDate(appointment.appointmentDate)} at ${appointment.appointmentTime}</span>
+                </div>
+                ${appointment.symptoms ? `
+                <div class="detail-row">
+                    <span class="detail-label">Symptoms:</span>
+                    <span class="detail-value">${appointment.symptoms}</span>
+                </div>` : ''}
+                ${appointment.status === 'checked-in' ? `
+                <div class="detail-row">
+                    <span class="detail-label">Checked In At:</span>
+                    <span class="detail-value" style="color: #4CAF50;">${formatDateTime(appointment.checkedInAt)}</span>
+                </div>` : ''}
+            `;
+
+            document.getElementById('appointmentId').textContent = `Appointment ID: ${appointment.id}`;
+            
+            JsBarcode("#barcode", appointment.id, {
+                format: "CODE128",
+                width: 2,
+                height: 80,
+                displayValue: true,
+                fontSize: 16,
+                margin: 10
+            });
+
+            modal.classList.add('active');
+        }
+
+        // Close modal
+        function closeModal() {
+            document.getElementById('barcodeModal').classList.remove('active');
+        }
+
+        // Delete appointment
+        function deleteAppointment(appointmentId) {
+            if (confirm('Are you sure you want to delete this appointment?')) {
+                appointments = appointments.filter(apt => apt.id !== appointmentId);
+                renderAppointments();
+            }
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('barcodeModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        // Set minimum date to today
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('appointmentDate').min = today;
+    </script>
+</body>
+</html>
